@@ -1,135 +1,134 @@
-import cloudinary from "../config/Cloudinary.js";
-import HttpError from "../middleware/HttpError.js";
 import Trip from "../model/TripModel.js";
-// Add Trip
-const add = async (req, res, next) => {
+// 1. Add New Trip
+const addTrip = async (req, res) => {
   try {
-    const {
-      TripTitle,
-      Destination,
-      StartLocation,
-      StartDate,
-      EndDate,
-      Description,
-      Budget,
-      Status,
-    } = req.body;
-
-    const newTrip = new Trip({
-      TripTitle,
-      Destination,
-      StartLocation,
-      StartDate,
-      EndDate,
-      Description,
-      Budget,
-      Status,
-      TripImage: req.file?.path || "",
-      cloudinary_id: req.file?.filename || "",
-    });
-
-    await newTrip.save();
+    const trip = await Trip.create(req.body);
 
     res.status(201).json({
       success: true,
-      message: "New Trip added successfully",
-      newTrip,
+      message: "Trip added successfully",
+      data: trip,
     });
   } catch (error) {
-    next(new HttpError(error.message));
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
-// Get All Trips
-const getall = async (req, res, next) => {
+// 2. Get All Trips
+const getAllTrips = async (req, res) => {
   try {
-    const TripData = await Trip.find().sort({ createdAt: -1 });
+    const { category, featured, search } = req.query;
+
+    let filter = {};
+
+    if (category) {
+      filter.category = category;
+    }
+
+    if (featured !== undefined) {
+      filter.featured = featured === "true";
+    }
+
+    if (search) {
+      filter.$or = [
+        { name: { $regex: search, $options: "i" } },
+        { destination: { $regex: search, $options: "i" } },
+        { country: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    const trips = await Trip.find(filter).sort({ createdAt: -1 });
 
     res.status(200).json({
       success: true,
-      message: "All trips found successfully",
-      TripData,
+      total: trips.length,
+      data: trips,
     });
   } catch (error) {
-    next(new HttpError(error.message));
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
-// Delete Trip
-const Delete = async (req, res, next) => {
+// 3. Get Single Trip
+const getSingleTrip = async (req, res) => {
   try {
-    const TripData = await Trip.findById(req.params.id);
+    const trip = await Trip.findById(req.params.id);
 
-    if (!TripData) {
-      return next(new HttpError("Trip not found", 404));
+    if (!trip) {
+      return res.status(404).json({
+        success: false,
+        message: "Trip not found",
+      });
     }
 
-    if (TripData.cloudinary_id) {
-      await cloudinary.uploader.destroy(TripData.cloudinary_id);
+    res.status(200).json({
+      success: true,
+      data: trip,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+// 4. Update Trip
+const updateTrip = async (req, res) => {
+  try {
+    const trip = await Trip.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    });
+
+    if (!trip) {
+      return res.status(404).json({
+        success: false,
+        message: "Trip not found",
+      });
     }
 
-    await Trip.findByIdAndDelete(req.params.id);
+    res.status(200).json({
+      success: true,
+      message: "Trip updated successfully",
+      data: trip,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+// 5. Delete Trip
+const deleteTrip = async (req, res) => {
+  try {
+    const trip = await Trip.findByIdAndDelete(req.params.id);
+
+    if (!trip) {
+      return res.status(404).json({
+        success: false,
+        message: "Trip not found",
+      });
+    }
 
     res.status(200).json({
       success: true,
       message: "Trip deleted successfully",
     });
   } catch (error) {
-    next(new HttpError(error.message));
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
-// Update Trip
-const update = async (req, res, next) => {
-  try {
-    const TripData = await Trip.findById(req.params.id);
-
-    if (!TripData) {
-      return next(new HttpError("Trip not found", 404));
-    }
-
-    const updates = Object.keys(req.body);
-
-    const allowField = [
-      "TripTitle",
-      "Destination",
-      "StartLocation",
-      "StartDate",
-      "EndDate",
-      "Description",
-      "Budget",
-      "Status",
-    ];
-
-    const isValidUpdate = updates.every((field) => allowField.includes(field));
-
-    if (!isValidUpdate) {
-      return next(new HttpError("Invalid update fields", 400));
-    }
-
-    if (req.file) {
-      if (TripData.cloudinary_id) {
-        await cloudinary.uploader.destroy(TripData.cloudinary_id);
-      }
-
-      TripData.TripImage = req.file.path;
-      TripData.cloudinary_id = req.file.filename;
-    }
-
-    updates.forEach((field) => {
-      TripData[field] = req.body[field];
-    });
-
-    await TripData.save();
-
-    res.status(200).json({
-      success: true,
-      message: "Trip updated successfully",
-      TripData,
-    });
-  } catch (error) {
-    next(new HttpError(error.message));
-  }
-};
-
-export default { add, getall, Delete, update };
+export default { addTrip, getAllTrips, getSingleTrip, updateTrip, deleteTrip };

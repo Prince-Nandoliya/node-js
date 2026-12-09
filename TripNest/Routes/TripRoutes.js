@@ -1,15 +1,16 @@
 import express from "express";
 import TripController from "../controller/TripController.js";
-import uploads from "../middleware/uploads.js";
 
 const router = express.Router();
 
-router.post("/add", uploads.single("TripImage"), TripController.add);
+router.post("/add", TripController.addTrip);
 
-router.get("/all", TripController.getall);
+router.get("/all", TripController.getAllTrips);
 
-router.delete("/delete/:id", TripController.Delete);
+router.get("/all/:id", TripController.getSingleTrip);
 
-router.patch("/update/:id", uploads.single("TripImage"), TripController.update);
+router.delete("/delete/:id", TripController.deleteTrip);
+
+router.patch("/update/:id", TripController.updateTrip);
 
 export default router;
