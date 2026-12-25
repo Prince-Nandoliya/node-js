@@ -3,10 +3,14 @@ import connectDB from "./config/db.js";
 import HttpError from "./middleware/HttpError.js";
 import dotenv from "dotenv";
 import TripRoutes from "./Routes/TripRoutes.js";
+import BookingRoutes from "./Routes/BookingRoutes.js";
+import cors from "cors";
+
+dotenv.config({ path: "./.env" });
 
 const app = express();
 
-dotenv.config({ path: "./.env" });
+app.use(cors());
 
 app.get("/", (req, res) => {
   res.json("hello from server");
@@ -15,6 +19,8 @@ app.get("/", (req, res) => {
 app.use(express.json());
 
 app.use("/api/trip", TripRoutes);
+
+app.use("/api/booking", BookingRoutes);
 
 app.use((req, res, next) => {
   next(new HttpError("requested routes are not found"));

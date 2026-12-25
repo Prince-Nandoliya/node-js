@@ -48,6 +48,8 @@ const getAllTrips = async (req, res) => {
       data: trips,
     });
   } catch (error) {
+    console.log("TRIP ERROR:", error);
+
     res.status(500).json({
       success: false,
       message: error.message,

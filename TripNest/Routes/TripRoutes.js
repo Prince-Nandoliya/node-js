@@ -7,7 +7,7 @@ router.post("/add", TripController.addTrip);
 
 router.get("/all", TripController.getAllTrips);
 
-router.get("/all/:id", TripController.getSingleTrip);
+router.get("/getTripsById/:id", TripController.getSingleTrip);
 
 router.delete("/delete/:id", TripController.deleteTrip);
 

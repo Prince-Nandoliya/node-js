@@ -61,9 +61,9 @@ const tripSchema = new mongoose.Schema(
       default: false,
     },
 
-    image: {
-      type: String,
-      required: true,
+    images: {
+      type: [String],
+      default: [],
     },
 
     gallery: {
