@@ -1,7 +1,6 @@
 import Booking from "../model/BookingModel.js";
 import Trip from "../model/TripModel.js";
-import sendEmail from "../utils/sendEmail.js";
-
+import sendEmail from "../utils/Sendmail.js";
 // 1. Add New Booking
 const addBooking = async (req, res) => {
   try {
