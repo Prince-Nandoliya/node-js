@@ -1,4 +1,4 @@
-import transporter from "../config/Email.js";
+import transporter from "../config/sendEmail.js";
 
 import dotenv from "dotenv";
 

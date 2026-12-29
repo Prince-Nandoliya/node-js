@@ -1,6 +1,6 @@
 import Booking from "../model/BookingModel.js";
 import Trip from "../model/TripModel.js";
-import sendEmail from "../utils/Sendmail.js";
+import sendEmail from "../utils/sendEmail.js";
 // 1. Add New Booking
 const addBooking = async (req, res) => {
   try {
@@ -70,10 +70,11 @@ const addBooking = async (req, res) => {
     });
     let emailSent = false;
 
-    await sendEmail({
-      to: email,
-      subject: "TripNest - Booking Confirmation",
-      html: `
+    try {
+      await sendEmail({
+        to: email,
+        subject: "TripNest - Booking Confirmation",
+        html: `
       <h2>Welcome to TripNest!</h2>
       <h3>Hello ${name},</h3>
       <p>Your booking request has been received successfully.</p>
@@ -89,15 +90,19 @@ const addBooking = async (req, res) => {
 
       <p>Thank you for choosing TripNest!</p>
     `,
-    });
+      });
+      emailSent = true;
+      console.log("Booking email sent successfully");
+    } catch (emailError) {
+      console.error("Failed to send booking confirmation email:", emailError.message);
+    }
 
     res.status(201).json({
       success: true,
       message: "Booking added successfully",
       data: booking,
+      emailSent,
     });
-    emailSent = true;
-    console.log("Booking email sent successfully");
   } catch (error) {
     res.status(500).json({
       success: false,
