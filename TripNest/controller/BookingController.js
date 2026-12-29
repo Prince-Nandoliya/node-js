@@ -1,5 +1,6 @@
 import Booking from "../model/BookingModel.js";
 import Trip from "../model/TripModel.js";
+import sendEmail from "../utils/sendEmail.js";
 
 // 1. Add New Booking
 const addBooking = async (req, res) => {
@@ -68,12 +69,36 @@ const addBooking = async (req, res) => {
       travelDate: date,
       description,
     });
+    let emailSent = false;
+
+    await sendEmail({
+      to: email,
+      subject: "TripNest - Booking Confirmation",
+      html: `
+      <h2>Welcome to TripNest!</h2>
+      <h3>Hello ${name},</h3>
+      <p>Your booking request has been received successfully.</p>
+
+      <h3>Booking Details</h3>
+      <p>Booking ID: ${booking._id}</p>
+      <p>Trip: ${trip.name}</p>
+      <p>Destination: ${trip.destination || "N/A"}</p>
+      <p>Travel Date: ${date.toDateString()}</p>
+      <p>Persons: ${persons}</p>
+      <p>Total Price: ₹${totalPrice}</p>
+      <p>Status: ${booking.status}</p>
+
+      <p>Thank you for choosing TripNest!</p>
+    `,
+    });
 
     res.status(201).json({
       success: true,
       message: "Booking added successfully",
       data: booking,
     });
+    emailSent = true;
+    console.log("Booking email sent successfully");
   } catch (error) {
     res.status(500).json({
       success: false,
