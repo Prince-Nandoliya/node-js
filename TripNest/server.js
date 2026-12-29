@@ -6,7 +6,11 @@ import connectDB from "./config/db.js";
 import HttpError from "./middleware/HttpError.js";
 import TripRoutes from "./Routes/TripRoutes.js";
 import BookingRoutes from "./Routes/BookingRoutes.js";
-import { isEmailConfigured, verifyEmailConfig } from "./config/sendEmail.js";
+import {
+  emailProvider,
+  isEmailConfigured,
+  verifyEmailConfig,
+} from "./config/sendEmail.js";
 
 const app = express();
 
@@ -37,6 +41,7 @@ app.get("/api/health", (req, res) => {
     status: dbReady ? "ok" : "degraded",
     dbConnected: dbReady,
     emailConfigured: isEmailConfigured,
+    emailProvider,
   });
 });
 
