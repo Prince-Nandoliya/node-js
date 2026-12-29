@@ -5,6 +5,7 @@ const bookingSchema = new mongoose.Schema(
     userId: {
       type: String,
       required: true,
+      trim: true,
     },
 
     tripId: {
@@ -16,16 +17,20 @@ const bookingSchema = new mongoose.Schema(
     name: {
       type: String,
       required: true,
+      trim: true,
     },
 
     email: {
       type: String,
       required: true,
+      trim: true,
+      lowercase: true,
     },
 
     mobile: {
       type: String,
       required: true,
+      trim: true,
     },
 
     persons: {
@@ -37,10 +42,19 @@ const bookingSchema = new mongoose.Schema(
     totalPrice: {
       type: Number,
       required: true,
+      min: 0,
     },
+
     travelDate: {
       type: Date,
       required: true,
+    },
+
+    description: {
+      type: String,
+      trim: true,
+      maxlength: 1000,
+      default: "",
     },
 
     bookingDate: {
@@ -56,8 +70,11 @@ const bookingSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  },
+  }
 );
+
+bookingSchema.index({ userId: 1, createdAt: -1 });
+bookingSchema.index({ userId: 1, tripId: 1, travelDate: 1 });
 
 const Booking = mongoose.model("Booking", bookingSchema);
 

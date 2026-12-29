@@ -1,4 +1,6 @@
+import mongoose from "mongoose";
 import Trip from "../model/TripModel.js";
+
 // 1. Add New Trip
 const addTrip = async (req, res) => {
   try {
@@ -48,7 +50,7 @@ const getAllTrips = async (req, res) => {
       data: trips,
     });
   } catch (error) {
-    console.log("TRIP ERROR:", error);
+    console.error("TRIP ERROR:", error.message);
 
     res.status(500).json({
       success: false,
@@ -60,6 +62,13 @@ const getAllTrips = async (req, res) => {
 // 3. Get Single Trip
 const getSingleTrip = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid trip ID",
+      });
+    }
+
     const trip = await Trip.findById(req.params.id);
 
     if (!trip) {
@@ -84,6 +93,13 @@ const getSingleTrip = async (req, res) => {
 // 4. Update Trip
 const updateTrip = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid trip ID",
+      });
+    }
+
     const trip = await Trip.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true,
@@ -112,6 +128,13 @@ const updateTrip = async (req, res) => {
 // 5. Delete Trip
 const deleteTrip = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid trip ID",
+      });
+    }
+
     const trip = await Trip.findByIdAndDelete(req.params.id);
 
     if (!trip) {
